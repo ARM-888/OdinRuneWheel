@@ -296,7 +296,7 @@
         }
 
         .intro-hide-row {
-            margin-top: 16px;
+            margin: 0;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -878,6 +878,11 @@
     </header>
 
     <section class="intro-section" id="intro-section">
+        <label class="intro-hide-row">
+            <input type="checkbox" id="intro-hide-checkbox">
+            <span>Don't show this intro screen again</span>
+        </label>
+
         <div class="intro-card">
             <button id="intro-close-x" class="modal-close" type="button" aria-label="Close intro" title="Close intro">&times;</button>
             <div class="intro-emblem">
@@ -900,10 +905,6 @@
             <div class="intro-actions">
                 <button id="intro-begin-bottom-btn" class="gold-btn" type="button">Close &amp; Start Level 1</button>
             </div>
-            <label class="intro-hide-row">
-                <input type="checkbox" id="intro-hide-checkbox">
-                <span>Don't show this intro screen again</span>
-            </label>
         </div>
     </section>
 
