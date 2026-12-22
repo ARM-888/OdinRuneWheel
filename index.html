@@ -241,13 +241,33 @@
         }
 
         .intro-card {
+            position: relative;
             width: 100%;
             background: #090909;
             border: 2px solid gold;
             border-radius: 14px;
-            padding: 24px 26px;
+            padding: 28px 26px 24px;
             box-shadow: 0 0 26px rgba(255, 215, 0, 0.16);
             text-align: center;
+        }
+
+        .intro-hide-row {
+            margin-top: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: #d8c37a;
+            font-size: 0.95rem;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .intro-hide-row input[type="checkbox"] {
+            width: 17px;
+            height: 17px;
+            accent-color: gold;
+            cursor: pointer;
         }
 
         .intro-emblem {
@@ -766,6 +786,7 @@
 
     <section class="intro-section" id="intro-section">
         <div class="intro-card">
+            <button id="intro-close-x" class="modal-close" type="button" aria-label="Close intro" title="Close intro">&times;</button>
             <div class="intro-emblem">
                 <img src="odin.png" alt="Odin">
             </div>
@@ -775,7 +796,8 @@
             </div>
             <div class="intro-actions">
                 <button id="intro-audio-btn" class="gold-btn" type="button">&#128266; Play Odin Narration</button>
-                <button id="intro-begin-btn" class="gold-btn secondary" type="button">Begin Level 1 &rarr;</button>
+                <button id="intro-replay-btn" class="gold-btn secondary" type="button">&#x27F3; Replay</button>
+                <button id="intro-begin-btn" class="gold-btn secondary" type="button">Close &amp; Start Level 1</button>
             </div>
         </div>
 
@@ -783,8 +805,12 @@
             <h2 class="rune-list-heading">The 24 Elder Futhark Runes (1 – 24)</h2>
             <div class="rune-list-grid" id="intro-rune-list"></div>
             <div class="intro-actions">
-                <button id="intro-begin-bottom-btn" class="gold-btn" type="button">Begin Level 1 &rarr;</button>
+                <button id="intro-begin-bottom-btn" class="gold-btn" type="button">Close &amp; Start Level 1</button>
             </div>
+            <label class="intro-hide-row">
+                <input type="checkbox" id="intro-hide-checkbox">
+                <span>Don't show this intro screen again</span>
+            </label>
         </div>
     </section>
 
@@ -890,6 +916,9 @@
         const introSection = document.getElementById('intro-section');
         const introRuneList = document.getElementById('intro-rune-list');
         const introAudioBtn = document.getElementById('intro-audio-btn');
+        const introReplayBtn = document.getElementById('intro-replay-btn');
+        const introCloseX = document.getElementById('intro-close-x');
+        const introHideCheckbox = document.getElementById('intro-hide-checkbox');
         const introBeginBtn = document.getElementById('intro-begin-btn');
         const introBeginBottomBtn = document.getElementById('intro-begin-bottom-btn');
         const introAudioPlayer = document.getElementById('intro-audio-player');
@@ -1255,6 +1284,35 @@
         }
 
         /* Drag & Drop Handlers */
+        function setCleanDragCoin(e, symbolText, size, bgColor, textColor, borderColor) {
+            if (!e.dataTransfer || typeof e.dataTransfer.setDragImage !== 'function') return;
+            const ghost = document.createElement('div');
+            ghost.textContent = symbolText;
+            ghost.style.position = 'fixed';
+            ghost.style.left = '-9999px';
+            ghost.style.top = '-9999px';
+            ghost.style.width = `${size}px`;
+            ghost.style.height = `${size}px`;
+            ghost.style.borderRadius = '50%';
+            ghost.style.backgroundColor = bgColor;
+            ghost.style.color = textColor;
+            ghost.style.border = `3px solid ${borderColor}`;
+            ghost.style.display = 'flex';
+            ghost.style.alignItems = 'center';
+            ghost.style.justifyContent = 'center';
+            ghost.style.fontFamily = '"Times New Roman", Georgia, serif';
+            ghost.style.fontWeight = 'bold';
+            ghost.style.fontSize = `${Math.round(size * 0.56)}px`;
+            ghost.style.lineHeight = '1';
+            ghost.style.boxSizing = 'border-box';
+            ghost.style.pointerEvents = 'none';
+            document.body.appendChild(ghost);
+            e.dataTransfer.setDragImage(ghost, size / 2, size / 2);
+            requestAnimationFrame(() => {
+                setTimeout(() => ghost.remove(), 0);
+            });
+        }
+
         innerDot.addEventListener('dragstart', (e) => {
             if (level !== 1 || !gameStarted || !currentSymbol || isBusy) {
                 e.preventDefault();
@@ -1263,6 +1321,7 @@
             startTimer();
             e.dataTransfer.setData('text/plain', 'inner-dot');
             e.dataTransfer.effectAllowed = 'move';
+            setCleanDragCoin(e, currentSymbol.symbol, 64, 'gold', '#000', '#fff3b0');
         });
 
         innerDot.addEventListener('dragover', (e) => {
@@ -1310,9 +1369,13 @@
                 e.preventDefault();
                 return;
             }
+            const rune = futharkSymbols.find(s => s.id === dot.id);
             startTimer();
             e.dataTransfer.setData('text/plain', dot.id);
             e.dataTransfer.effectAllowed = 'move';
+            if (rune) {
+                setCleanDragCoin(e, rune.symbol, 54, '#0f7a1c', 'gold', 'gold');
+            }
         }
 
         function handleDragEnd() {
@@ -1564,24 +1627,39 @@
             else setupLevel2(false);
         });
 
+        function playIntroNarration(restart = false) {
+            audioPlayer.pause();
+            if (restart) introAudioPlayer.currentTime = 0;
+            introAudioPlayer.play().then(() => {
+                introAudioBtn.innerHTML = '&#9208; Pause Narration';
+            }).catch(() => {
+                introAudioBtn.innerHTML = '&#128266; Play Odin Narration';
+            });
+        }
+
         introAudioBtn.addEventListener('click', () => {
             if (introAudioPlayer.paused) {
-                audioPlayer.pause();
-                introAudioPlayer.play().then(() => {
-                    introAudioBtn.innerHTML = '&#9208; Pause Narration';
-                }).catch(() => {
-                    introAudioBtn.innerHTML = '&#128266; Play Odin Narration';
-                });
+                playIntroNarration(false);
             } else {
                 introAudioPlayer.pause();
                 introAudioBtn.innerHTML = '&#128266; Play Odin Narration';
             }
         });
 
+        introReplayBtn.addEventListener('click', () => playIntroNarration(true));
+
         introAudioPlayer.addEventListener('ended', () => {
-            introAudioBtn.innerHTML = '&#128266; Play Odin Narration';
+            introAudioBtn.innerHTML = '&#128266; Replay Odin Narration';
         });
 
+        introHideCheckbox.addEventListener('change', () => {
+            try {
+                if (introHideCheckbox.checked) localStorage.setItem('odin_hide_intro', '1');
+                else localStorage.removeItem('odin_hide_intro');
+            } catch (_) {}
+        });
+
+        introCloseX.addEventListener('click', () => setupLevel1(false));
         introBeginBtn.addEventListener('click', () => setupLevel1(false));
         introBeginBottomBtn.addEventListener('click', () => setupLevel1(false));
         tabIntro.addEventListener('click', () => showIntroView());
@@ -1591,7 +1669,17 @@
         /* Initialize */
         buildOuterDots();
         buildIntroRuneList();
-        showIntroView();
+        let hideIntroSaved = false;
+        try {
+            hideIntroSaved = localStorage.getItem('odin_hide_intro') === '1';
+        } catch (_) {}
+        introHideCheckbox.checked = hideIntroSaved;
+        if (hideIntroSaved) {
+            setupLevel1(false);
+        } else {
+            showIntroView();
+            playIntroNarration(true);
+        }
     </script>
 </body>
 </html>
