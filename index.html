@@ -614,6 +614,14 @@
         .futhark-button-container {
             margin-top: 14px;
             display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .tools-row {
+            display: flex;
             flex-wrap: wrap;
             justify-content: center;
             align-items: center;
@@ -694,10 +702,6 @@
 
         .control-side-btn:active {
             background-color: #e6be00;
-        }
-
-        #reset-button {
-            border-right: 2px solid #000;
         }
 
         #futhark-button {
@@ -947,12 +951,14 @@
                 </button>
             </div>
 
-            <button id="clue-button" class="clue-btn" type="button" title="Highlight the matching rune or slot">Clue</button>
+            <div class="tools-row">
+                <button id="clue-button" class="clue-btn" type="button" title="Highlight the matching rune or slot">Clue</button>
 
-            <label class="volume-pill" title="Adjust Odin voice volume">
-                <span>&#128266;</span>
-                <input id="volume-slider" type="range" min="0" max="100" value="100" aria-label="Audio volume">
-            </label>
+                <label class="volume-pill" title="Adjust Odin voice volume">
+                    <span>&#128266;</span>
+                    <input id="volume-slider" type="range" min="0" max="100" value="100" aria-label="Audio volume">
+                </label>
+            </div>
         </div>
     </main>
 
