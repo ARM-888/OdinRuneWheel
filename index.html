@@ -133,7 +133,9 @@
             height: 100%;
             object-fit: cover;
             object-position: center 22%;
-            opacity: 0.84;
+            transform: scale(1.26);
+            transform-origin: center 46%;
+            opacity: 0.92;
             pointer-events: none;
             user-select: none;
             filter: contrast(1.06);
@@ -142,7 +144,7 @@
         .odin-vignette {
             position: absolute;
             inset: 0;
-            background: radial-gradient(circle at 50% 45%, rgba(0, 0, 0, 0.08) 38%, rgba(0, 0, 0, 0.72) 88%, #000 100%);
+            background: radial-gradient(circle at 50% 48%, rgba(0, 0, 0, 0.04) 48%, rgba(0, 0, 0, 0.48) 90%, rgba(0, 0, 0, 0.85) 100%);
             pointer-events: none;
         }
 
@@ -175,7 +177,7 @@
             border-color: #36d94b;
             color: gold;
             font-size: 1.95rem;
-            cursor: default;
+            cursor: pointer;
         }
 
         .dot.level2-active {
@@ -414,55 +416,79 @@
             color: gold;
         }
 
-        /* Controls under wheel */
+        /* Unified rectangular control bar under wheel */
         .futhark-button-container {
             margin-top: 16px;
             display: flex;
             justify-content: center;
             align-items: center;
-            flex-wrap: wrap;
-            gap: 16px;
         }
 
-        .futhark-button {
+        .control-box {
+            display: inline-flex;
+            align-items: stretch;
+            background-color: gold;
+            border: 2px solid gold;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 0 14px rgba(255, 215, 0, 0.2);
+        }
+
+        .control-side-btn {
+            width: 44px;
+            min-height: 42px;
             background-color: gold;
             color: #000;
-            border: 2px solid gold;
+            border: none;
+            font-family: inherit;
+            font-size: 1.25rem;
+            font-weight: bold;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            padding: 0;
+            transition: background-color 0.15s;
+        }
+
+        .control-side-btn:hover {
+            background-color: #ffea61;
+        }
+
+        .control-side-btn:active {
+            background-color: #e6be00;
+        }
+
+        #reset-button {
+            border-right: 2px solid #000;
+        }
+
+        #futhark-button {
+            border-left: 2px solid #000;
+        }
+
+        .control-center-label {
+            min-width: 150px;
             padding: 8px 18px;
-            border-radius: 10px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            background-color: gold;
+            color: #000;
             font-family: inherit;
             font-size: 1.2rem;
-            display: inline-flex;
-            justify-content: center;
-            align-items: center;
-            gap: 10px;
-            cursor: pointer;
             font-weight: bold;
             white-space: nowrap;
+            user-select: none;
         }
 
-        .futhark-button:hover {
-            background-color: #ffea61;
+        .control-box.level2-mode #futhark-name,
+        .control-box.level2-mode #futhark-button {
+            display: none;
         }
 
-        .circle-btn {
-            background-color: gold;
-            color: #000;
-            border: 2px solid gold;
-            border-radius: 50%;
-            font-family: inherit;
-            display: inline-flex;
-            justify-content: center;
-            align-items: center;
-            cursor: pointer;
-            width: 48px;
-            height: 48px;
-            padding: 0;
-            font-weight: bold;
-        }
-
-        .circle-btn:hover {
-            background-color: #ffea61;
+        .control-box.level2-mode #reset-button {
+            border-right: none;
         }
 
         .miss-badge {
@@ -495,7 +521,7 @@
         }
 
         #reset-icon {
-            font-size: 1.7rem;
+            font-size: 1.35rem;
             color: #000;
             line-height: 1;
         }
@@ -639,14 +665,17 @@
         </div>
 
         <div class="futhark-button-container">
-            <button id="futhark-button" class="futhark-button" title="Hear rune pronunciation">
-                <span id="futhark-name">ᚠ – Fehu</span>
-                <span id="audio-icon">&#128266;</span>
-            </button>
+            <div id="control-box" class="control-box">
+                <button id="reset-button" class="control-side-btn" type="button" title="Reset current level">
+                    <span id="reset-icon">&#x27F3;</span>
+                </button>
 
-            <button id="reset-button" class="circle-btn" title="Reset current level">
-                <span id="reset-icon">&#x27F3;</span>
-            </button>
+                <span id="futhark-name" class="control-center-label">ᚠ – Fehu</span>
+
+                <button id="futhark-button" class="control-side-btn" type="button" title="Hear rune pronunciation">
+                    <span id="audio-icon">&#128266;</span>
+                </button>
+            </div>
         </div>
 
         <p class="helper-hint" id="helper-hint">
@@ -694,6 +723,7 @@
         const startButton = document.getElementById('start-button');
         const meaningBox = document.getElementById('meaning-box');
         const meaningText = document.getElementById('meaning-text');
+        const controlBox = document.getElementById('control-box');
         const futharkButton = document.getElementById('futhark-button');
         const futharkName = document.getElementById('futhark-name');
         const scoreDisplay = document.getElementById('score');
@@ -721,7 +751,7 @@
         const outerDots = [];
 
         function buildOuterDots() {
-            const radius = 228;
+            const radius = 223.5;
             futharkSymbols.forEach((rune, idx) => {
                 const angle = -90 + idx * 15;
                 const dot = document.createElement('div');
@@ -783,11 +813,24 @@
             progressPill.textContent = `${Object.keys(completedIds).length} / 24`;
         }
 
+        function pickDeepMaleVoice() {
+            const voices = window.speechSynthesis.getVoices() || [];
+            const maleHints = ['david', 'guy', 'christopher', 'eric', 'ryan', 'george', 'daniel', 'mark', 'james', 'male'];
+            for (const hint of maleHints) {
+                const match = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en') && v.name.toLowerCase().includes(hint));
+                if (match) return match;
+            }
+            return voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en')) || null;
+        }
+
         function speakFallback(text) {
             if ('speechSynthesis' in window) {
                 window.speechSynthesis.cancel();
                 const utterance = new SpeechSynthesisUtterance(text);
-                utterance.rate = 0.9;
+                const voice = pickDeepMaleVoice();
+                if (voice) utterance.voice = voice;
+                utterance.pitch = 0.55;
+                utterance.rate = 0.8;
                 window.speechSynthesis.speak(utterance);
             }
         }
@@ -869,7 +912,7 @@
             tabLevel2.setAttribute('aria-selected', 'false');
 
             meaningBox.style.display = 'none';
-            futharkButton.style.display = 'inline-flex';
+            controlBox.classList.remove('level2-mode');
 
             outerDots.forEach((dot, i) => {
                 dot.className = 'dot';
@@ -930,7 +973,7 @@
             tabLevel2.classList.add('active');
             tabLevel2.setAttribute('aria-selected', 'true');
 
-            futharkButton.style.display = 'none';
+            controlBox.classList.add('level2-mode');
 
             outerDots.forEach((dot, i) => {
                 const rune = futharkSymbols[i];
@@ -1084,7 +1127,10 @@
             if (!gameStarted || isBusy) return;
 
             if (level === 1) {
-                if (!completedIds[dot.id] && currentSymbol) {
+                if (completedIds[dot.id]) {
+                    const placedRune = futharkSymbols.find(s => s.id === dot.id);
+                    if (placedRune) playAudio(placedRune.audio, placedRune.name);
+                } else if (currentSymbol) {
                     startTimer();
                     evaluateLevel1Answer(dot);
                     clearSelection();
