@@ -25,12 +25,19 @@
 
         .top-bar {
             display: flex;
-            flex-wrap: wrap;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 16px 12px 10px;
+            z-index: 20;
+        }
+
+        .status-row {
+            display: flex;
             align-items: center;
             justify-content: center;
             gap: 12px;
-            margin: 16px 12px 10px;
-            z-index: 20;
         }
 
         .game-title {
@@ -458,9 +465,31 @@
             background-color: #ffea61;
         }
 
+        .miss-badge {
+            position: absolute;
+            top: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 6;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid gold;
+            border-radius: 999px;
+            padding: 3px 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: gold;
+            font-size: 0.9rem;
+            font-weight: bold;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+            box-shadow: 0 0 12px rgba(0, 0, 0, 0.85);
+            user-select: none;
+        }
+
         #score {
-            font-size: 1.35rem;
-            color: #c70000;
+            font-size: 1.05rem;
+            color: #ff3b3b;
             font-weight: bold;
             line-height: 1;
         }
@@ -492,15 +521,41 @@
         }
 
         .modal-card {
+            position: relative;
             background: #000;
             color: gold;
             border: 2px solid gold;
             border-radius: 12px;
-            padding: 24px 26px;
+            padding: 28px 26px 24px;
             text-align: center;
             max-width: 380px;
             width: 100%;
             box-shadow: 0 0 32px rgba(255, 215, 0, 0.35);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid gold;
+            background: #000;
+            color: gold;
+            font-size: 1.35rem;
+            font-weight: bold;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .modal-close:hover {
+            background: gold;
+            color: #000;
         }
 
         .modal-card h2 {
@@ -546,8 +601,10 @@
             <button id="tab-level1" class="level-tab active" role="tab" aria-selected="true">Level 1: Place Runes</button>
             <button id="tab-level2" class="level-tab" role="tab" aria-selected="false">Level 2: Match Meanings</button>
         </div>
-        <div class="status-pill" id="progress-pill">0 / 24</div>
-        <div class="status-pill" id="timer">00:00</div>
+        <div class="status-row">
+            <div class="status-pill" id="progress-pill">0 / 24</div>
+            <div class="status-pill" id="timer">00:00</div>
+        </div>
     </header>
 
     <main class="wheel-stage">
@@ -557,6 +614,11 @@
             <div class="inner-circle">
                 <img src="odin.png" alt="Odin" class="odin-backdrop" id="odin-art">
                 <div class="odin-vignette"></div>
+
+                <div id="score-button" class="miss-badge" title="Wrong attempts">
+                    <span>Missed:</span>
+                    <span id="score">00</span>
+                </div>
 
                 <div id="inner-dot" draggable="true" title="Drag rune to its numbered circle"></div>
 
@@ -577,10 +639,6 @@
         </div>
 
         <div class="futhark-button-container">
-            <button id="score-button" class="circle-btn" title="Wrong attempts">
-                <span id="score">00</span>
-            </button>
-
             <button id="futhark-button" class="futhark-button" title="Hear rune pronunciation">
                 <span id="futhark-name">ᚠ – Fehu</span>
                 <span id="audio-icon">&#128266;</span>
@@ -602,30 +660,30 @@
 
     <script>
         const futharkSymbols = [
-            { id: 'dot-1',  num: 1,  symbol: 'ᚠ', name: 'Fehu',     meaning: 'Wealth, Cattle',        audio: 'audio/fehu.mp3' },
-            { id: 'dot-2',  num: 2,  symbol: 'ᚢ', name: 'Uruz',     meaning: 'Strength, Auroch',      audio: 'audio/uruz.mp3' },
-            { id: 'dot-3',  num: 3,  symbol: 'ᚦ', name: 'Thurisaz', meaning: 'Thor, Giant',           audio: 'audio/thurisaz.mp3' },
-            { id: 'dot-4',  num: 4,  symbol: 'ᚨ', name: 'Ansuz',    meaning: 'God, Odin',             audio: 'audio/ansuz.mp3' },
-            { id: 'dot-5',  num: 5,  symbol: 'ᚱ', name: 'Raido',    meaning: 'Ride, Journey',         audio: 'audio/raido.mp3' },
-            { id: 'dot-6',  num: 6,  symbol: 'ᚲ', name: 'Kenaz',    meaning: 'Torch, Knowledge',      audio: 'audio/kenaz.mp3' },
-            { id: 'dot-7',  num: 7,  symbol: 'ᚷ', name: 'Gebo',     meaning: 'Gift, Partnership',     audio: 'audio/gebo.mp3' },
-            { id: 'dot-8',  num: 8,  symbol: 'ᚹ', name: 'Wunjo',    meaning: 'Joy, Harmony',          audio: 'audio/wunjo.mp3' },
-            { id: 'dot-9',  num: 9,  symbol: 'ᚺ', name: 'Hagalaz',  meaning: 'Hail, Destruction',     audio: 'audio/hagalaz.mp3' },
-            { id: 'dot-10', num: 10, symbol: 'ᚾ', name: 'Naudiz',   meaning: 'Need, Constraint',      audio: 'audio/naudiz.mp3' },
-            { id: 'dot-11', num: 11, symbol: 'ᛁ', name: 'Isaz',     meaning: 'Ice, Stasis',           audio: 'audio/isaz.mp3' },
-            { id: 'dot-12', num: 12, symbol: 'ᛃ', name: 'Jera',     meaning: 'Year, Harvest',         audio: 'audio/jera.mp3' },
-            { id: 'dot-13', num: 13, symbol: 'ᛇ', name: 'Eiwaz',    meaning: 'Yew Tree, Resilience',  audio: 'audio/eiwaz.mp3' },
-            { id: 'dot-14', num: 14, symbol: 'ᛈ', name: 'Perthro',  meaning: 'Fate, Chance',          audio: 'audio/perthro.mp3' },
-            { id: 'dot-15', num: 15, symbol: 'ᛉ', name: 'Algiz',    meaning: 'Protection, Elk',       audio: 'audio/algiz.mp3' },
-            { id: 'dot-16', num: 16, symbol: 'ᛋ', name: 'Sowilo',   meaning: 'Sun, Success',          audio: 'audio/sowilo.mp3' },
-            { id: 'dot-17', num: 17, symbol: 'ᛏ', name: 'Tiwaz',    meaning: 'Tyr, Honor',            audio: 'audio/tiwaz.mp3' },
-            { id: 'dot-18', num: 18, symbol: 'ᛒ', name: 'Berkano',  meaning: 'Birch, Birth',          audio: 'audio/berkano.mp3' },
-            { id: 'dot-19', num: 19, symbol: 'ᛖ', name: 'Ehwaz',    meaning: 'Horse, Movement',       audio: 'audio/ehwaz.mp3' },
-            { id: 'dot-20', num: 20, symbol: 'ᛗ', name: 'Mannaz',   meaning: 'Man, Humanity',         audio: 'audio/mannaz.mp3' },
-            { id: 'dot-21', num: 21, symbol: 'ᛚ', name: 'Laguz',    meaning: 'Water, Flow',           audio: 'audio/laguz.mp3' },
-            { id: 'dot-22', num: 22, symbol: 'ᛝ', name: 'Inguz',    meaning: 'Ing, Fertility',        audio: 'audio/inguz.mp3' },
-            { id: 'dot-23', num: 23, symbol: 'ᛞ', name: 'Dagaz',    meaning: 'Day, Awakening',        audio: 'audio/dagaz.mp3' },
-            { id: 'dot-24', num: 24, symbol: 'ᛟ', name: 'Othala',   meaning: 'Heritage, Inheritance', audio: 'audio/othala.mp3' }
+            { id: 'dot-1',  num: 1,  symbol: 'ᚠ', name: 'Fehu',     meaning: 'Cattle, Wealth',                        audio: 'audio/fehu.mp3' },
+            { id: 'dot-2',  num: 2,  symbol: 'ᚢ', name: 'Uruz',     meaning: 'Aurochs (Wild Ox)',                     audio: 'audio/uruz.mp3' },
+            { id: 'dot-3',  num: 3,  symbol: 'ᚦ', name: 'Thurisaz', meaning: 'Giant, Thorn',                          audio: 'audio/thurisaz.mp3' },
+            { id: 'dot-4',  num: 4,  symbol: 'ᚨ', name: 'Ansuz',    meaning: 'God (Aesir)',                           audio: 'audio/ansuz.mp3' },
+            { id: 'dot-5',  num: 5,  symbol: 'ᚱ', name: 'Raido',    meaning: 'Ride, Journey',                         audio: 'audio/raido.mp3' },
+            { id: 'dot-6',  num: 6,  symbol: 'ᚲ', name: 'Kenaz',    meaning: 'Torch, Ulcer (Sore)',                   audio: 'audio/kenaz.mp3' },
+            { id: 'dot-7',  num: 7,  symbol: 'ᚷ', name: 'Gebo',     meaning: 'Gift',                                  audio: 'audio/gebo.mp3' },
+            { id: 'dot-8',  num: 8,  symbol: 'ᚹ', name: 'Wunjo',    meaning: 'Joy, Bliss',                            audio: 'audio/wunjo.mp3' },
+            { id: 'dot-9',  num: 9,  symbol: 'ᚺ', name: 'Hagalaz',  meaning: 'Hail',                                  audio: 'audio/hagalaz.mp3' },
+            { id: 'dot-10', num: 10, symbol: 'ᚾ', name: 'Naudiz',   meaning: 'Need, Hardship',                        audio: 'audio/naudiz.mp3' },
+            { id: 'dot-11', num: 11, symbol: 'ᛁ', name: 'Isaz',     meaning: 'Ice',                                   audio: 'audio/isaz.mp3' },
+            { id: 'dot-12', num: 12, symbol: 'ᛃ', name: 'Jera',     meaning: 'Year, Good Harvest',                    audio: 'audio/jera.mp3' },
+            { id: 'dot-13', num: 13, symbol: 'ᛇ', name: 'Eihwaz',   meaning: 'Yew Tree',                              audio: 'audio/eiwaz.mp3' },
+            { id: 'dot-14', num: 14, symbol: 'ᛈ', name: 'Perthro',  meaning: 'Unknown (Possibly Lot-Cup or Pear Tree)', audio: 'audio/perthro.mp3' },
+            { id: 'dot-15', num: 15, symbol: 'ᛉ', name: 'Algiz',    meaning: 'Elk, Sedge Grass',                      audio: 'audio/algiz.mp3' },
+            { id: 'dot-16', num: 16, symbol: 'ᛊ', name: 'Sowilo',   meaning: 'Sun',                                   audio: 'audio/sowilo.mp3' },
+            { id: 'dot-17', num: 17, symbol: 'ᛏ', name: 'Tiwaz',    meaning: 'God Tyr',                               audio: 'audio/tiwaz.mp3' },
+            { id: 'dot-18', num: 18, symbol: 'ᛒ', name: 'Berkano',  meaning: 'Birch Tree',                            audio: 'audio/berkano.mp3' },
+            { id: 'dot-19', num: 19, symbol: 'ᛖ', name: 'Ehwaz',    meaning: 'Horse',                                 audio: 'audio/ehwaz.mp3' },
+            { id: 'dot-20', num: 20, symbol: 'ᛗ', name: 'Mannaz',   meaning: 'Man, Human',                            audio: 'audio/mannaz.mp3' },
+            { id: 'dot-21', num: 21, symbol: 'ᛚ', name: 'Laguz',    meaning: 'Water, Lake',                           audio: 'audio/laguz.mp3' },
+            { id: 'dot-22', num: 22, symbol: 'ᛜ', name: 'Ingwaz',   meaning: 'God Ing (Yngvi)',                       audio: 'audio/inguz.mp3' },
+            { id: 'dot-23', num: 23, symbol: 'ᛞ', name: 'Dagaz',    meaning: 'Day, Dawn',                             audio: 'audio/dagaz.mp3' },
+            { id: 'dot-24', num: 24, symbol: 'ᛟ', name: 'Othala',   meaning: 'Ancestral Estate, Heritage',            audio: 'audio/othala.mp3' }
         ];
 
         const wheelRing = document.getElementById('wheel-ring');
@@ -1108,14 +1166,28 @@
             }
         }
 
+        let modalKeyHandler = null;
+
         function showModal({ title, lines, buttons }) {
             removeModal();
             const backdrop = document.createElement('div');
             backdrop.className = 'modal-backdrop';
             backdrop.id = 'game-modal';
+            backdrop.addEventListener('click', (e) => {
+                if (e.target === backdrop) removeModal();
+            });
 
             const card = document.createElement('div');
             card.className = 'modal-card';
+
+            const closeX = document.createElement('button');
+            closeX.type = 'button';
+            closeX.className = 'modal-close';
+            closeX.setAttribute('aria-label', 'Close');
+            closeX.title = 'Close';
+            closeX.innerHTML = '&times;';
+            closeX.addEventListener('click', removeModal);
+            card.appendChild(closeX);
 
             const h2 = document.createElement('h2');
             h2.textContent = title;
@@ -1135,19 +1207,35 @@
                 b.textContent = btnSpec.label;
                 b.addEventListener('click', () => {
                     removeModal();
-                    btnSpec.onClick();
+                    if (btnSpec.onClick) btnSpec.onClick();
                 });
                 actions.appendChild(b);
             });
 
+            const closeBtn = document.createElement('button');
+            closeBtn.type = 'button';
+            closeBtn.className = 'gold-btn secondary';
+            closeBtn.textContent = 'Close';
+            closeBtn.addEventListener('click', removeModal);
+            actions.appendChild(closeBtn);
+
             card.appendChild(actions);
             backdrop.appendChild(card);
             document.body.appendChild(backdrop);
+
+            modalKeyHandler = (e) => {
+                if (e.key === 'Escape') removeModal();
+            };
+            document.addEventListener('keydown', modalKeyHandler);
         }
 
         function removeModal() {
             const existing = document.getElementById('game-modal');
             if (existing) existing.remove();
+            if (modalKeyHandler) {
+                document.removeEventListener('keydown', modalKeyHandler);
+                modalKeyHandler = null;
+            }
         }
 
         function finishLevel1() {
