@@ -781,6 +781,7 @@
         <div class="status-row hidden" id="status-row">
             <div class="status-pill" id="progress-pill">0 / 24</div>
             <div class="status-pill" id="timer">00:00</div>
+            <div class="status-pill" id="best-pill">Best: --</div>
         </div>
     </header>
 
@@ -911,6 +912,7 @@
         const scoreDisplay = document.getElementById('score');
         const timerDisplay = document.getElementById('timer');
         const progressPill = document.getElementById('progress-pill');
+        const bestPill = document.getElementById('best-pill');
         const resetButton = document.getElementById('reset-button');
         const statusRow = document.getElementById('status-row');
         const introSection = document.getElementById('intro-section');
@@ -1005,6 +1007,48 @@
 
         function updateProgressDisplay() {
             progressPill.textContent = `${Object.keys(completedIds).length} / 24`;
+        }
+
+        function getBestKey(lvl) {
+            return lvl === 1 ? 'odin_best_l1' : 'odin_best_l2';
+        }
+
+        function loadPersonalBest(lvl) {
+            try {
+                const raw = localStorage.getItem(getBestKey(lvl));
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (typeof parsed.misses === 'number' && typeof parsed.seconds === 'number') {
+                    return parsed;
+                }
+            } catch (_) {}
+            return null;
+        }
+
+        function savePersonalBest(lvl, misses, secs) {
+            const current = loadPersonalBest(lvl);
+            const isBetter = !current ||
+                misses < current.misses ||
+                (misses === current.misses && secs < current.seconds);
+            if (isBetter) {
+                const next = { misses, seconds: secs };
+                try {
+                    localStorage.setItem(getBestKey(lvl), JSON.stringify(next));
+                } catch (_) {}
+                updateBestDisplay(lvl);
+                return { record: next, isNew: true };
+            }
+            return { record: current, isNew: false };
+        }
+
+        function formatBestText(rec) {
+            if (!rec) return 'Best: --';
+            const missLabel = rec.misses === 1 ? '1 miss' : `${rec.misses} misses`;
+            return `Best: ${missLabel} · ${formatTime(rec.seconds)}`;
+        }
+
+        function updateBestDisplay(lvl = level) {
+            bestPill.textContent = formatBestText(loadPersonalBest(lvl));
         }
 
         function pickDeepMaleVoice() {
@@ -1157,6 +1201,7 @@
             resetTimer();
             updateScoreDisplay();
             updateProgressDisplay();
+            updateBestDisplay(level);
 
             tabIntro.classList.remove('active');
             tabIntro.setAttribute('aria-selected', 'false');
@@ -1225,6 +1270,7 @@
             resetTimer();
             updateScoreDisplay();
             updateProgressDisplay();
+            updateBestDisplay(level);
 
             tabIntro.classList.remove('active');
             tabIntro.setAttribute('aria-selected', 'false');
@@ -1574,12 +1620,17 @@
             stopTimer();
             innerDot.textContent = '✓';
             innerDot.setAttribute('draggable', 'false');
+            const bestResult = savePersonalBest(1, wrongAttempts, seconds);
+            const bestLine = bestResult.isNew
+                ? `NEW PERSONAL BEST! (${formatBestText(bestResult.record)})`
+                : `Personal ${formatBestText(bestResult.record)}`;
             showModal({
                 title: 'Level 1 Complete!',
                 lines: [
                     `Score: 24 / 24 placed`,
                     `Wrong attempts: ${wrongAttempts}`,
                     `Time taken: ${formatTime(seconds)}`,
+                    bestLine,
                     "Next Level: Return each Elder Futhark rune from the ring into Odin's hands to match its meaning."
                 ],
                 buttons: [
@@ -1594,12 +1645,17 @@
             innerDot.className = 'correct-feedback';
             innerDot.textContent = '24/24';
             meaningText.textContent = 'All 24 Elder Futhark Runes Mastered!';
+            const bestResult = savePersonalBest(2, wrongAttempts, seconds);
+            const bestLine = bestResult.isNew
+                ? `NEW PERSONAL BEST! (${formatBestText(bestResult.record)})`
+                : `Personal ${formatBestText(bestResult.record)}`;
             showModal({
                 title: 'Level 2 Complete!',
                 lines: [
                     `Score: 24 / 24 matched`,
                     `Wrong attempts: ${wrongAttempts}`,
-                    `Time taken: ${formatTime(seconds)}`
+                    `Time taken: ${formatTime(seconds)}`,
+                    bestLine
                 ],
                 buttons: [
                     { label: 'Play Again (Level 1)', onClick: () => setupLevel1(false) },
