@@ -868,7 +868,7 @@
     <div id="rune-tooltip" class="rune-tooltip"></div>
 
     <audio id="audio-player" class="audio-player"></audio>
-    <audio id="intro-audio-player" class="audio-player" src="audio/intro.mp3"></audio>
+    <audio id="intro-audio-player" class="audio-player" src="intro.mp3"></audio>
 
     <script>
         const futharkSymbols = [
@@ -1681,6 +1681,15 @@
         resetButton.addEventListener('click', () => {
             if (level === 1) setupLevel1(false);
             else setupLevel2(false);
+        });
+
+        let introFallbackTried = false;
+        introAudioPlayer.addEventListener('error', () => {
+            if (!introFallbackTried) {
+                introFallbackTried = true;
+                introAudioPlayer.src = 'audio/intro.mp3';
+                introAudioPlayer.load();
+            }
         });
 
         function playIntroNarration(restart = false) {
